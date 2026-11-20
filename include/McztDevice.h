@@ -111,9 +111,11 @@ public:
     }
 
     // 预览只查询型号判据，不造 Collector、不发令、不记录操作日志。
+    // 判的是**模型位形域**：方位整圈（有限即可）、俯仰落在 PanTiltModel 的规范窗口 −90°～270°。
+    // 设备可用行程 0°～180° 是另一回事，由协议量程（McztVocab::TiltAngleMin/Max）、界面输入范围和 paramsFor 体现。
     Q_INVOKABLE bool withinTravel(const double pan, const double tilt) const override
     {
-        return McztVocab::withinAngles(pan, tilt);
+        return std::isfinite(pan) && PanTiltModel(pan, tilt).tilt() == tilt;
     }
 
 Q_SIGNALS:

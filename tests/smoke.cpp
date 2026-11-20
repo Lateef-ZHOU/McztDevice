@@ -62,9 +62,11 @@ int main(int argc, char **argv)
                     != static_cast<qint32>((angle - 90) * 100)) return 11;
         }
         const auto scan = McztVocab::buildFrame(McztPanMeta::hold(), McztTiltMeta::scan(0, 180, 2));
+        // 预览判模型位形域（−90°～270°）；协议量程与 paramsFor 判设备可用行程（0°～180°），两者分开断言。
         if (qFromBigEndian<qint32>(scan.constData() + McztVocab::DownTiltAngle1Off) != -9000
             || qFromBigEndian<qint32>(scan.constData() + McztVocab::DownTiltAngle2Off) != 9000
-            || device->withinTravel(0, -0.01) || device->withinTravel(0, 180.01)
+            || device->withinTravel(0, -90.01) || device->withinTravel(0, 270.01)
+            || !device->withinTravel(0, -90) || !device->withinTravel(0, 270)
             || McztVocab::withinTravel(McztPanMeta::hold(), McztTiltMeta::scan(-0.01, 180, 2))
             || McztVocab::withinTravel(McztPanMeta::hold(), McztTiltMeta::scan(0, 180.01, 2))) return 12;
         if (sections.at(1)->property("initialTilt").toDouble() != 0.0
