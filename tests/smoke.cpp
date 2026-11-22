@@ -55,7 +55,7 @@ int main(int argc, char **argv)
         }
         for (const double angle : {0.0, 45.0, 90.0, 150.0, 180.0}) {
             const auto params = device->paramsFor(PanTiltModel(0, angle), {}, 40, 2);
-            if (!device->withinTravel(0, angle) || !params || params->target.tilt() != angle) return 10;
+            if (!device->paramsFor(0, angle, 2, 40, 2) || !params || params->target.tilt() != angle) return 10;
             const auto packets = McztCollector(*params).buildStart();
             if (packets.size() != 1 || packets.front().size() != McztVocab::DownSize
                 || qFromBigEndian<qint32>(packets.front().data() + McztVocab::DownTiltAngle1Off)
@@ -65,8 +65,8 @@ int main(int argc, char **argv)
         // 预览判模型位形域（−90°～270°）；协议量程与 paramsFor 判设备可用行程（0°～180°），两者分开断言。
         if (qFromBigEndian<qint32>(scan.constData() + McztVocab::DownTiltAngle1Off) != -9000
             || qFromBigEndian<qint32>(scan.constData() + McztVocab::DownTiltAngle2Off) != 9000
-            || device->withinTravel(0, -90.01) || device->withinTravel(0, 270.01)
-            || !device->withinTravel(0, -90) || !device->withinTravel(0, 270)
+            || device->paramsFor(0, -90.01, 2, 40, 2) || device->paramsFor(0, 270.01, 2, 40, 2)
+            || device->paramsFor(0, -90, 2, 40, 2) || device->paramsFor(0, 270, 2, 40, 2)
             || McztVocab::withinTravel(McztPanMeta::hold(), McztTiltMeta::scan(-0.01, 180, 2))
             || McztVocab::withinTravel(McztPanMeta::hold(), McztTiltMeta::scan(0, 180.01, 2))) return 12;
         if (sections.at(1)->property("initialTilt").toDouble() != 0.0

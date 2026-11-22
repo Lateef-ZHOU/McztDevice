@@ -142,7 +142,7 @@ namespace McztVocab
     return frame;
 }
 
-// 协议量程判断：造斗与设备页直发共用；预览判的是模型位形域，见 McztDevice::withinTravel。
+// 协议量程判断：造斗与设备页直发共用；预览与启动预检同走 paramsFor。
 [[nodiscard]] inline bool angleWithin(const double value, const double minimum, const double maximum)
 {
     return value >= minimum && value <= maximum;
