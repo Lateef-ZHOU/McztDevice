@@ -87,9 +87,16 @@ int main(int argc, char **argv)
         constexpr double epsilon = 1e-6;
         for (const double tilt : {0.0, 89.99, 90.0, 90.01, 150.0, 180.0}) {
             const PanTiltModel pose(180.01, tilt);
-            const auto display = device->worldForReadout(pose);
-            if (AngularDistance(display.azimuth(), pose.pan()) > epsilon
-                || std::abs(display.elevation() - tilt) > epsilon) return 14;
+            const auto world = device->worldOf(pose);
+            if (tilt == 89.99 || tilt == 90.0 || tilt == 90.01) {
+                const double elevation = tilt > 90.0 ? 180.0 - tilt : tilt;
+                if (AngularDistance(world.azimuth(), pose.pan()) > epsilon
+                    || std::abs(world.elevation() - elevation) > epsilon
+                    || std::abs(world.roll()) > epsilon) return 14;
+                continue;
+            }
+            const auto expected = pose.toOrientation();
+            if (SO3::logRotation(expected.inverseRotation() * world.toOrientation()).norm() > epsilon) return 14;
         }
         const PanTiltModel overTop(180.01, 180);
         const auto canonical = device->worldOf(overTop);
@@ -109,11 +116,10 @@ int main(int argc, char **argv)
         std::this_thread::sleep_for(hold);
         if (!arrival.feed(PanTiltModel(179.81, reported.tilt()), {})) return 19;
         if (!device->setMounting(20, 10, 5)) return 16;
-        const auto calibrated = device->worldForReadout(PanTiltModel(45, 145));
+        const auto calibrated = device->worldOf(PanTiltModel(45, 145));
         const auto actual = calibrated.toOrientation();
-        const auto expected = device->worldOf(PanTiltModel(45, 145)).toOrientation();
-        if (std::abs(calibrated.roll()) > 90
-            || SO3::logRotation(expected.inverseRotation() * actual).norm() > epsilon) return 17;
+        const auto expected = device->mounting().toOrientation() * PanTiltModel(45, 145).toOrientation();
+        if (SO3::logRotation(expected.inverseRotation() * actual).norm() > epsilon) return 17;
         const QPointer<QObject> lifetime(backend);
         app.processEvents();
         page.reset();

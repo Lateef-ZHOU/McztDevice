@@ -96,20 +96,6 @@ public:
     // 族口：**本台方位轴带滑环**——可一直同向转，跨零不必回绕（任务页的轮末那一笔据此画）。
     [[nodiscard]] bool hasSlipRing() const noexcept final { return true; }
 
-    // 同一世界朝向有两组欧拉角。回显取横滚绝对值不大于 90° 的一支，
-    // 使零标定下俯仰越过天顶时继续增大，方位保持与转台水平一致。
-    [[nodiscard]] WorldModel worldForReadout(const PanTiltModel &pose) const override
-    {
-        const auto &base = this->mounting();
-        // 水平安装时只叠加方位偏置，过天顶也保留原始回报的精度。
-        if (base.elevation() == 0.0 && base.roll() == 0.0)
-            return {base.azimuth() + pose.pan(), pose.tilt()};
-        const auto world = this->worldOf(pose);
-        if (std::abs(world.roll()) <= 90.0)
-            return world;
-        return {world.azimuth() + 180.0, 180.0 - world.elevation(), world.roll() + 180.0};
-    }
-
     // 预览只查询型号判据，不造 Collector、不发令、不记录操作日志。
     // 预览与启动共用同一请求构造判据；构造失败时由本型号记录具体原因。
     Q_INVOKABLE bool paramsFor(const double pan, const double tilt, const int settleSec,
