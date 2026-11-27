@@ -54,9 +54,9 @@ int main(int argc, char **argv)
                 || sections.at(index)->property("tiltMax").toDouble() != 180.0) return 9;
         }
         for (const double angle : {0.0, 45.0, 90.0, 150.0, 180.0}) {
-            const auto params = std::dynamic_pointer_cast<GMBModelParameters<McztCollector>>(device->paramsFor(PanTiltModel(0, angle), {}, 40, 2));
-            if (!device->paramsFor(0, angle, 2, 40, 2) || !params || params->target.tilt() != angle) return 10;
-            const auto packets = McztCollector(*params).buildStart();
+            const auto params = std::dynamic_pointer_cast<McztCollector>(device->paramsFor(PanTiltModel(0, angle), {}, 40, 2));
+            if (!device->paramsFor(0, angle, 2, 40, 2) || !params || params->parameters.target.tilt() != angle) return 10;
+            const auto packets = params->makeSelf()->buildStart();
             if (packets.size() != 1 || packets.front().size() != McztVocab::DownSize
                 || qFromBigEndian<qint32>(packets.front().data() + McztVocab::DownTiltAngle1Off)
                     != static_cast<qint32>((angle - 90) * 100)) return 11;
@@ -102,9 +102,9 @@ int main(int argc, char **argv)
         const auto canonical = device->worldOf(overTop);
         if (AngularDistance(canonical.azimuth(), 0.01) > epsilon
             || std::abs(canonical.elevation()) > epsilon) return 15;
-        const auto target = std::dynamic_pointer_cast<GMBModelParameters<McztCollector>>(device->paramsFor(device->gimbalOf(WorldModel(180, 20)), {}, 40, 2));
+        const auto target = std::dynamic_pointer_cast<McztCollector>(device->paramsFor(device->gimbalOf(WorldModel(180, 20)), {}, 40, 2));
         if (!target) return 19;
-        McztCollector arrival(*target);
+        auto &arrival = *target;
         const PanTiltModel reported(179.92, McztVocab::Code2TiltAngle(-7000));
         const auto hold = GMBCollector::kMinHold;
         if (arrival.feed(PanTiltModel(179.79, reported.tilt()), {})) return 19;

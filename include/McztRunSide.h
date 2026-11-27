@@ -191,8 +191,10 @@ struct McztCollectorTag
 class McztCollector final : public GMBCollector
 {
 public:
-    explicit McztCollector(const GMBMotion &parameters)
-        : GMBCollector(parameters, McztConfig::panAngleTolerance, McztConfig::tiltAngleTolerance) {}
+    explicit McztCollector(const GMBMotion &input)
+        : GMBCollector(McztConfig::panAngleTolerance, McztConfig::tiltAngleTolerance), parameters(input) {}
+    const GMBMotion parameters;
+    [[nodiscard]] std::shared_ptr<McztCollector> makeSelf() const { return std::make_shared<McztCollector>(parameters); }
 
     [[nodiscard]] std::vector<std::vector<unsigned char>> buildStart() const override
     {
@@ -201,4 +203,6 @@ public:
     }
     [[nodiscard]] std::vector<std::vector<unsigned char>> buildStop() const override { return McztVocab::stopOf(); }
     [[nodiscard]] int timeoutMs() const override { return McztCollectorTag::timeoutMs; }
+private:
+    const GMBMotion &motion() const & noexcept override { return parameters; }
 };

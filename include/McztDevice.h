@@ -30,7 +30,7 @@
 
 // ============================================================
 // McztDevice — MCZT46 云台设备子类：子夹最高长官（职责对齐 SqafDevice）。四件事：
-//   ① paramsFor 校验并量化运动参数（唯一能造出参数的入口），族层 begin 以它直接构造定位 Collector。
+//   ① paramsFor 校验并量化运动参数，签发定位 Collector 原型；begin 接单时取得快照。
 //      逐轴动作（扇扫 / 循环 / 停止）只走设备页直发，不造斗。
 //   ② 常态灶的解析口 decodeStream：上报**不因有没有 run 而中断**；一帧同报两轴，解一次交出实测位形
 //      （回显与喂斗共用）。换世界角、画图、喂斗归族层与机制层。
@@ -142,7 +142,7 @@ private:
 public:
     // 型号判据（任务预验、造斗与直发共用）：两轴速度按协议步距量化钳制，行程按量化后的码值检查。
     // 越界或速度不是有限数时返回空并记录原因；不造 Collector、不发令。
-    [[nodiscard]] std::shared_ptr<GMBParameters> paramsFor(const PanTiltModel &target, const std::chrono::milliseconds hold,
+    [[nodiscard]] std::shared_ptr<GMBCollector> paramsFor(const PanTiltModel &target, const std::chrono::milliseconds hold,
         const double panSpeed, const double tiltSpeed) const override
     {
         const auto pan = commandSpeed(panSpeed, McztVocab::PanSpeedMax);
