@@ -101,7 +101,7 @@ public:
     Q_INVOKABLE bool paramsFor(const double pan, const double tilt, const int settleSec,
         const double panSpeed, const double tiltSpeed) const
     {
-        return paramsFor(PanTiltModel(pan, tilt), std::chrono::seconds(settleSec), panSpeed, tiltSpeed).has_value();
+        return bool(paramsFor(PanTiltModel(pan, tilt), std::chrono::seconds(settleSec), panSpeed, tiltSpeed));
     }
 
 Q_SIGNALS:
@@ -142,20 +142,20 @@ private:
 public:
     // 型号判据（任务预验、造斗与直发共用）：两轴速度按协议步距量化钳制，行程按量化后的码值检查。
     // 越界或速度不是有限数时返回空并记录原因；不造 Collector、不发令。
-    [[nodiscard]] std::optional<GMBParameters> paramsFor(const PanTiltModel &target, const std::chrono::milliseconds hold,
+    [[nodiscard]] std::shared_ptr<GMBParameters> paramsFor(const PanTiltModel &target, const std::chrono::milliseconds hold,
         const double panSpeed, const double tiltSpeed) const override
     {
         const auto pan = commandSpeed(panSpeed, McztVocab::PanSpeedMax);
-        if (!pan) return std::nullopt;
+        if (!pan) return {};
         const auto tilt = commandSpeed(tiltSpeed, McztVocab::TiltSpeedMax);
-        if (!tilt) return std::nullopt;
+        if (!tilt) return {};
         if (!McztVocab::withinTravel(McztPanMeta::position(target.pan(), *pan),
                                      McztTiltMeta::position(target.tilt(), *tilt)))
         {
             Q_EMIT this->logMessage("转台运动参数超出软件范围（方位 0~360°、俯仰 0°~180°），未下发");
-            return std::nullopt;
+            return {};
         }
-        return GMBParameters(*this, target, hold, *pan, *tilt);
+        return this->parametersForModel(target, hold, *pan, *tilt);
     }
 
 private:

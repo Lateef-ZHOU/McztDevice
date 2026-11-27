@@ -181,7 +181,7 @@ namespace McztVocab
 struct McztCollectorTag
 {
     static constexpr int timeoutMs = McztConfig::expectedDurationMs;
-    [[nodiscard]] static std::vector<std::vector<unsigned char>> startOf(const GMBParameters &parameters)
+    [[nodiscard]] static std::vector<std::vector<unsigned char>> startOf(const GMBMotion &parameters)
     {
         return McztVocab::startOf(McztPanMeta::position(parameters.target.pan(), parameters.panSpeed),
                                   McztTiltMeta::position(parameters.target.tilt(), parameters.tiltSpeed));
@@ -191,13 +191,13 @@ struct McztCollectorTag
 class McztCollector final : public GMBCollector
 {
 public:
-    explicit McztCollector(const GMBParameters &parameters)
+    explicit McztCollector(const GMBMotion &parameters)
         : GMBCollector(parameters, McztConfig::panAngleTolerance, McztConfig::tiltAngleTolerance) {}
 
     [[nodiscard]] std::vector<std::vector<unsigned char>> buildStart() const override
     {
-        return McztVocab::startOf(McztPanMeta::position(target.pan(), panSpeed),
-                                  McztTiltMeta::position(target.tilt(), tiltSpeed));
+        return McztVocab::startOf(McztPanMeta::position(parameters.target.pan(), parameters.panSpeed),
+                                  McztTiltMeta::position(parameters.target.tilt(), parameters.tiltSpeed));
     }
     [[nodiscard]] std::vector<std::vector<unsigned char>> buildStop() const override { return McztVocab::stopOf(); }
     [[nodiscard]] int timeoutMs() const override { return McztCollectorTag::timeoutMs; }
