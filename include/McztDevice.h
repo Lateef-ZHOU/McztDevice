@@ -1,4 +1,5 @@
 #pragma once
+#include "ObjectPolicy.h"
 #include <string>
 #include <format>
 #include <QtQml/qqmlregistration.h>
@@ -124,7 +125,8 @@ private:
 
     void PreDestruction() noexcept final
     {
-        static_assert(FinalDevice<McztDevice, decltype(&McztDevice::PreDestruction)>);
+        static_assert(FinalLifecycleLayer<McztDevice, decltype(&McztDevice::PreDestruction),
+                                          HandleBase, DeviceBase>);
         GMBDevice::PreDestruction();
     }
 
