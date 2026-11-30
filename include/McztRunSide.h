@@ -205,7 +205,7 @@ public:
         return McztVocab::startOf(McztPanMeta::position(parameters.target.pan(), parameters.panSpeed),
                                   McztTiltMeta::position(parameters.target.tilt(), parameters.tiltSpeed));
     }
-    [[nodiscard]] std::vector<std::vector<unsigned char>> buildStop() const override { return McztVocab::stopOf(); }
+    [[nodiscard]] static std::vector<std::vector<unsigned char>> buildStop() { return McztVocab::stopOf(); }
     [[nodiscard]] int timeoutMs() const override { return McztCollectorTag::timeoutMs; }
 private:
     const GMBMotion &motion() const & noexcept override { return parameters; }

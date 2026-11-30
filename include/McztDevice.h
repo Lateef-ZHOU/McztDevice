@@ -31,7 +31,7 @@
 
 // ============================================================
 // McztDevice — MCZT46 云台设备子类：子夹最高长官（职责对齐 SqafDevice）。四件事：
-//   ① paramsFor 校验并量化运动参数，签发定位 Collector 原型；begin 接单时取得快照。
+//   ① paramsFor 校验并量化运动参数，签发定位 Collector 原型；面板直接取启动帧，任务经 begin 下单。
 //      逐轴动作（扇扫 / 循环 / 停止）只走设备页直发，不造斗。
 //   ② 常态灶的解析口 decodeStream：上报**不因有没有 run 而中断**；一帧同报两轴，解一次交出实测位形
 //      （回显与喂斗共用）。换世界角、画图、喂斗归族层与机制层。
@@ -120,9 +120,6 @@ public:
     }
 
 private:
-    // 设备页显式停止直发运动时使用本型号的停机命令。
-    [[nodiscard]] std::vector<std::vector<unsigned char>> stopCommands() const final { return McztVocab::stopOf(); }
-
     void PreDestruction() noexcept final
     {
         static_assert(FinalLifecycleLayer<McztDevice, decltype(&McztDevice::PreDestruction),
@@ -249,7 +246,7 @@ public Q_SLOTS:
             Q_EMIT this->logMessage("转台俯仰超出软件范围（0°~180°），未下发");
             return false;
         }
-        return GMBDevice::issueGoTo(pan, tilt, panSpeed, tiltSpeed);
+        return GMBDevice::issueGoTo(paramsFor(PanTiltModel(pan, tilt), {}, panSpeed, tiltSpeed));
     }
     bool setMounting(const double azimuth, const double elevation, const double roll)
     {
