@@ -194,10 +194,9 @@ public:
     explicit McztCollector(const GMBMotion &input)
         : GMBCollector(McztConfig::panAngleTolerance, McztConfig::tiltAngleTolerance), parameters(input) {}
     const GMBMotion parameters;
-    template<class Storage = McztCollector>
-    [[nodiscard]] std::shared_ptr<Storage> makeSelf() const
+    [[nodiscard]] std::shared_ptr<McztCollector> makeSelf() const
     {
-        return std::make_shared<Storage>(parameters);
+        return std::make_shared<McztCollector>(parameters);
     }
 
     [[nodiscard]] std::vector<std::vector<unsigned char>> buildStart() const override
