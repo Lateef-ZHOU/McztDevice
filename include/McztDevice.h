@@ -81,8 +81,7 @@ public:
     Q_INVOKABLE [[nodiscard]] QVariantMap chartParameters() const
     {
         return {{"configuration", QVariantMap{
-                     {"windowSeconds", std::chrono::duration<double>(McztConfig::angleChartWindow).count()},
-                     {"historySeconds", std::chrono::duration<double>(McztConfig::angleHistoryWindow).count()},
+                     {"capacity", McztConfig::angleHistoryCapacity},
                      {"intervalSeconds", std::chrono::duration<double>(McztConfig::uplinkInterval).count()}}}};
     }
 
